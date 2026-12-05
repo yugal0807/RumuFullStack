@@ -22,7 +22,7 @@ class FlatEnquiryController extends Controller
 
         $events = DB::table('flat_enquiry_events');
         $event = DB::transaction(function () use ($events) {
-            $row = (clone $events)->where('state', 'pending')->orderBy('id')->lockForUpdate()->first();
+            $row = (clone $events)->whereIn('kind', ['welcome', 'question'])->where('state', 'pending')->orderBy('id')->lockForUpdate()->first();
             if ($row) {
                 (clone $events)->where('id', $row->id)->update(['state' => 'processing', 'updated_at' => now()]);
             }

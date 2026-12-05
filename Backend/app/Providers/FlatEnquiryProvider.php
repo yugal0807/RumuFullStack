@@ -20,7 +20,12 @@ class FlatEnquiryProvider extends ServiceProvider
                 if (($lead->wasRecentlyCreated || $lead->wasChanged($field))
                     && $lead->$field === 'qualified' && $lead->flatEnquiryEnterpriseId()
                     && data_get($lead->custom_fields, 'whatsapp_opt_in') === true) {
-                    $this->record('welcome', $lead->id);
+                    if (config('flat_enquiries.qualified_webhook')) {
+                        $this->record('twilio_welcome', $lead->id);
+                        \App\Jobs\SendQualifiedWelcome::dispatch($lead->id)->afterCommit();
+                    } else {
+                        $this->record('welcome', $lead->id);
+                    }
                     return;
                 }
             }
